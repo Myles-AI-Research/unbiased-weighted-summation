@@ -1,0 +1,803 @@
+% JMLR preprint. Build instructions and the pinned style checksum are in BUILD.md.
+\documentclass[twoside,11pt]{article}
+\usepackage[preprint]{jmlr2e}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{color}
+\hypersetup{pdftitle={The value of outcome feedback in unbiased weighted summation},pdfauthor={}}
+\ShortHeadings{Outcome feedback in unbiased weighted summation}{}
+\firstpageno{1}
+\raggedbottom
+\definecolor{single}{rgb}{0.086,0.357,0.506}
+\definecolor{diffuse}{rgb}{0.635,0.286,0.133}
+\definecolor{gridgray}{gray}{0.80}
+\setlength{\emergencystretch}{2em}
+
+\begin{document}
+\title{The value of outcome feedback in\\unbiased weighted summation}
+\author{}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+A randomized estimator may inspect at most $b$ entries of a vector in the unit cube. It must return a number in the unit interval whose expectation equals a prescribed weighted mean at every input. How much can the previous answers help in choosing the remaining entries? We bound the worst possible ratio of the two minimax mean squared errors between $2/\sqrt{3}$ and $1.489$. The lower bound follows from a family with one light entry. We determine both large-population risks throughout this family and identify a transition at relative weight $2/3$. Splitting the light mass or perturbing some of the large weights changes this behavior. The upper bound uses correlated sign tests and a rule for the last two reads of a fixed-size design. A strict gain occurs on open sets of weights at every dimension and budget with $3\le b<n$, and is impossible with fewer reads. The sharp universal ratio remains open.
+\end{abstract}
+\begin{keywords}
+unbiased estimation, minimax risk, adaptive sampling, finite populations, self-distillation
+\end{keywords}
+
+\section{One decision left}\label{sec:1}
+
+Imagine a model generating a training label. It chooses one of several interpretations with known probabilities. Under each interpretation one more forward pass gives the probability of a positive answer. The desired label is their weighted average. A fixed schedule can run all its passes together. A sequential schedule could see whether the first answers agree before deciding which interpretation to examine last. We ask how much statistical accuracy can justify waiting for those answers. This model fits a constrained two-step decoder. A single long sampled continuation generally does not reveal its conditional answer probability.
+
+Let $n>b\ge 1$ be integers and $w_i>0$ sum to one. Each query reveals one exact $u_i \in [0,1]$. The input is fixed before the random seed is drawn. A procedure reads at most $b$ distinct entries on every path and outputs $Z \in [0,1]$ with $\mathbb{E} Z=\theta =\sum_i w_i u_i$ for every $u$. Allow arbitrary randomized measurable rules and nonlinear outputs. Let $F$ and $A$ be the infima of $\sup_u \mathbb{E}(Z-\theta )^2$ over procedures choosing the query set before any reads and over procedures allowed to use all previous reads, respectively. Extra unused reads can pad a path to size $b$.
+
+\begin{theorem}\label{res:1}
+For the same weights and budget in each ratio,
+\[
+\frac{2}{\sqrt{3}}\le C:=\sup_{n,b,w}\frac{F(w,b)}{A(w,b)}\le 1.489.
+\]
+\end{theorem}
+The lower witness uses $b$ equal entries and one lighter entry. It gives a limiting reduction $1-\sqrt{3}/2$, about 13.4\% of the optimal fixed worst-case error. The upper bound limits the reduction to about 32.84\%. It lies strictly below the best possible factor against an independent-sign benchmark in Theorem~\ref{res:11}. This distinction requires controlling near-equality in both risk bounds simultaneously. Neither assertion concerns pointwise dominance. At constant zero both procedures are exact.
+
+The distinction between an expected sample size and a limit on every path is decisive. In a four-entry example the expected-size optimum sometimes reads all four and can return a value above one. A classical fixed-size design avoids both failures but has higher worst risk than a different fixed schedule. Even that improved schedule is beaten in minimax risk by a rule whose third query depends on agreement between the first two answers. Sections~\ref{sec:7} and~\ref{sec:9} give the numerical comparison and its relation to prior results.
+
+For the proofs use positive masses $a_i$ of sum $W$, signs $x_i=2u_i-1 \in [-1,1]$ and target $L=\sum a_i x_i$. Write $Y=W(2Z-1)$, so $|Y|\le W$ and risks in sign units are $4W^2$ times the original risks. We write $F_*, A_*$ for these rescaled values. All occurrences of a normalized risk below specify the scale.
+
+\section{A benchmark and two cases of equality}\label{sec:2}
+
+Choose the common scale so that $p_i=\min (1,a_i)$ sum to $b$. Equivalently $a_i=w_i/\tau$ for the unique positive threshold solving this equation. Write $c_i=\max (1,a_i)$,
+\[
+d_i=p_i (1-p_i), \quad T=\sum_i d_i>0.
+\]
+
+\begin{lemma}[projection with remainder]\label{res:2}
+On independent fair signs with paths padded to size $b$, let $I_i$ indicate a query, $H=\sum c_i I_i x_i$ and $R$ denote worst risk in sign units. Then
+\[
+R\ge \mathbb E(Y-L)^2=T+\mathbb E(Y-H)^2+\sum_i(c_i^2-1)\mathbb E(1-I_i).
+\]
+\end{lemma}
+\begin{proof}
+Indeed, fixing the seed, flipping an unread sign preserves the path and output. This gives $\mathbb{E} Y I_i x_i=a_i$ by unbiasedness. The queried signs with their indicators are orthogonal in pairs. On the event of reading both in a specified order, flip the later sign. This preserves the event and negates the product. Hence $\mathbb{E} H^2=\sum c_i^2 \mathbb{E} I_i$. Expand the square, use $\mathbb{E} Y L=\mathbb{E} L^2=\sum a_i^2$ and $\sum I_i=b$. This proves the formula and allows arbitrary dependence on earlier values. The same expansion with coefficients $a_i/(\mathbb E I_i)$ yields the inclusion lower bound $\sum_i a_i^2\bigl(1/(\mathbb E I_i)-1\bigr)$, even without the threshold scaling. A zero inclusion mean contradicts $a_i>0$.
+\end{proof}
+
+\begin{lemma}[fixed rounding]\label{res:3}
+Start at $p$. For two fractional entries $v,z$ move to a random endpoint of the line segment of constant sum in the unit square, preserving the current mean. The conditional variance of either change is
+\[
+\Delta (v,z)=\min (v z,(1-v)(1-z)).
+\]
+Continue to integrality, possible because the total is an integer.
+\end{lemma}
+\begin{proof}
+The resulting sign estimate uses coefficients $c_i I_i$ summing to $W$ on every path. Its variance is the expected sum of $\Delta (v,z)(x_i-x_j)^2$ over steps, by orthogonality of martingale increments. The expected decrease of the remaining sum of $d_i$ per step is $2 \Delta$. Thus $A_* \ge T$ and $F_* \le 2 T$. A fixed linear design attains its worst risk on signs by separate convexity. On signs, each step pairing equal signs saves $4 \Delta$ from the budget $2T$, in expectation. The choices of pairs must be independent of the input.
+\end{proof}
+
+\begin{proposition}\label{res:4}
+If $b\le 2$, or all weights coincide, $F=A$. For fixed schedules the binary problem has exactly the continuous value.
+\end{proposition}
+\begin{proof}
+Given the set, replace a binary output by its average under independent rounding of the observed entries to bits of the prescribed means. Jensen applied to the difference from the full rounded target proves the claim. For two reads, on bits, mix the adaptive procedure equally with its global complement (complement input and output). Conditional on the first index the second-index law is now independent of the first bit. Draw both indices in advance and use the conditional mean output given the ordered observations, ignoring zero-probability events. One read needs no argument. For equal weights first permute labels uniformly. The ordered sequence of values seen by any deterministic tree has the law of sampling without replacement, by deferred decisions. The tree can be simulated on that sequence with the same seed. In particular the ordinary sample mean is optimal by symmetrization and completeness. On inputs with $j$ ones, unbiasedness for $j=0,\ldots ,b$ successively determines the output at each sample count, since the hypergeometric diagonal is positive. Its original risk is $\frac{(n-b)\lfloor n^2/4\rfloor}{b(n-1)n^2}$.
+\end{proof}
+
+\section{A single light entry}\label{sec:3}
+
+Here the masses are $b$ ones and one $s \in (0,1]$, before threshold scaling. Write $x$ for the light sign and $h_j$ for the others. Put
+\[
+D=2s-s^2,\qquad B(q)=q+\frac{s^2(1-q)}q,\qquad E(q)=\frac{4s^2(1-q)}q.
+\]
+\begin{theorem}\label{res:5}
+In sign units as $b$ grows, $A_* \to D$ and $F_*\to\min_{0<q\le 1}\max\{B(q),E(q)\}$. For $s\ge 2/3$ the latter is $D$. Otherwise take the positive root $q_0$ of $q_0^2=3s^2 (1-q_0)$ and the fixed limit is $4q_0/3$. The limiting ratio decreases to one on $(0,2/3]$ and tends to $2/\sqrt{3}$ at zero.
+\end{theorem}
+
+\begin{proof}
+\textbf{Lower bounds.} Lemma~\ref{res:2} rescaled gives $A_* \ge (b+s)^2/b-b-s^2=D+s^2/b$. For a fixed schedule let $q$ be the probability of reading the light entry. The total of heavy omission probabilities is $q$, so the inclusion bound gives at least $B(q)$. At all heavy signs positive and light negative, whenever the light entry is missed, the output must equal $b+s$ by range and unbiasedness at the all-positive input. Conditional Jensen on the two events gives $E(q)$, including the trivial case $q=1$. The maximum of the two bounds is minimized as claimed since $B$ decreases up to $s$ and then increases. To see monotonicity write $s=q_0/\sqrt{3(1-q_0)}$. Equivalently the ratio is $4/\bigl(2\sqrt{3}/\sqrt{1-q_0}-q_0/(1-q_0)\bigr)$ whose denominator increases up to $q_0=2/3$.
+
+\subsection{A common implementation}\label{sec:3.1}
+
+Pick a uniformly random heavy index $j$ to leave until the last decision. Read the other $b-1$ heavy signs and put $v_j=(\sum_{i\ne j}h_i)/(b-1)$. Use a probability $q_j=q(v_j)$ with $s/(1+s)\le q_j<1$, radius $r_j=1+s-s/q_j$ and $a_j$ the projection of $v_j$ onto $[-r_j,r_j]$. Write $S=\sum_i h_i$. With probability $q_j$ read the light entry and return
+\[
+S-h_j+a_j+\frac{s}{q_j}x.
+\]
+Only the observed sum $S-h_j$ is needed. Otherwise read the last heavy entry. The provisional output is
+\[
+S+\frac{q_j}{1-q_j}(h_j-a_j).
+\]
+The conditional mean is $S+s x$. The first output has absolute value at most $b+s$. For the second, if $v_j\ge r_j$ the upward correction is at most $s$. If $v_j<r_j$, the headroom $b-S$ is at least $(b-1)(1-r_j)$ and the correction at most $2q_j/(1-q_j)$. Reflection handles the lower end. All choices below have $q_j$ uniformly bounded away from one for each fixed $s$, so the range holds for sufficiently large $b$. For a finite implementation check the displayed sufficient inequality or fall back to fixed rounding.
+
+On reading all heavy entries replace the provisional output by
+\[
+S+\frac{\overline{q_j(h_j-a_j)}}{1-\overline{q_j}},
+\]
+where bars denote uniform averages over $j$. This is the conditional mean given that event, computable since all heavy values are known. It preserves both range and unbiasedness. For $m=S/b$ let $q=q(m)$, $r=1+s-s/q$, $a=\operatorname{clip}(m,-r,r)$. When $q$ is continuous, $|v_j-m|\le 2/(b-1)$, hence uniform continuity allows replacement by the common $q,a$ in the risk with uniform error $o(1)$. Indeed the light contributions are averages of bounded continuous functions on compact domains and the all-heavy denominator stays positive. The resulting risk is
+\[
+q\,\overline{(h_j-m)^2}+\frac{q}{1-q}\left(a-m+\frac{s(1-q)x}{q}\right)^2.
+\]
+It is at most
+\[
+G(q,z)=q(1-z^2)+\frac{q}{1-q}\bigl((z-r)_+ +1-r\bigr)^2,\qquad z=|m|.
+\]
+
+\subsection{Matching the bounds}\label{sec:3.2}
+
+For constant $q$, on $[0,r]$ the maximum is at zero. On $[r,1]$ the quadratic is convex, so the overall maximum is $\max (B(q),E(q))$. This proves the fixed upper bound, and the adaptive one if $s\ge 2/3$ (use $q=s$ for $s<1$, and Proposition~\ref{res:4} at one).
+For $s<2/3$ put
+\[
+q(m)=\min\left\{\frac{4s}{2+3s},\max\left\{s,\frac{s}{1+s-|m|}\right\}\right\}.
+\]
+At $z\le s$, $q=s$ and $G\le D$. In the middle $r=z$ and $G\le D$ reduces to $1-z^2 \le 1-(z-s)^2$. At the cap use convexity on the remaining interval and $E(4s/(2+3s))=D$. Thus the two upper bounds match the lower bounds. Taking first $b$ large and then $s$ small proves the lower half of Theorem~\ref{res:1}.
+\end{proof}
+
+\subsection{A finite version without conditional averaging}\label{sec:3.3}
+
+\begin{proposition}\label{res:6}
+For $b\ge 5$, set $a(v)=\operatorname{clip}(v,-1/2,1/2)$, $t(v)=1/(1-|a(v)|)$ and $q(v)=s t(v)/(1+s t(v))$. Use the provisional outputs, with this $a(v)$ in place of the projection onto the radius in the construction above (the two coincide here). The rule is in range and unbiased, with sign risk at most $s(2+32/b)$.
+\end{proposition}
+\begin{proof}
+The range proof uses $b-1\ge 4$ and $s\le 1$. If $v<1/2$, the upper correction is at most $3s$, with slack at least $2+s$ to the bound. Reflect for the other side. Conditional risk divided by $s$ is
+\[
+\begin{aligned}t(a-h_j)^2+2(a-h_j)x+x^2/t &\le 2+2(ta+x)(a-h_j)\\&\le 2+2(ta+x)(v_j-h_j).\end{aligned}
+\]
+Use $h_j^2,x^2\le 1$ and $t(1-a^2)=1+|a|$ for the first inequality. Outside the clipping interval $t a$ is the sign of $v_j$. The function $t a$ is 4-Lipschitz and $v_j-m=(v_j-h_j)/b$. Since $\overline{v_j-h_j}=0$, this gives $A_* \le s(2+32/b)$. On the other hand $(2B(q)+E(q))/3 \ge 4s/\sqrt{3}-2s^2$ by the arithmetic-geometric mean inequality. These bounds also work along any joint limit $b \to \infty , s \to 0$. For example $b=1000$, $s=1/1000$ certify $F/A>1.135$ at finite size using only these inequalities.
+\end{proof}
+
+\section{A universal upper bound}\label{sec:4}
+
+Return to the threshold scale of Lemma~\ref{res:2}. We give a rational construction with factor $3/2$ before sharpening the constant in Sections~\ref{sec:4.7} and~\ref{sec:4.8}. We first describe how to spend at most $4/3$ per unit decrease of $T$ until only two fractional entries remain. At the last pair, an entry scheduled for certain inclusion can be traded against the pair. If such a trade is expensive, then the adaptive problem itself is harder, as witnessed by negatively correlated signs.
+
+\subsection{Three edges at a time}\label{sec:4.1}
+
+\begin{lemma}\label{res:7}
+Whenever there are at least three fractional entries, pick any three. Among their three pairs, choose one with probability proportional to $1/\Delta (p_i,p_j)$ and apply Lemma~\ref{res:3}. For every sign input the expected variance cost of this step is at most $4/3$ times the expected decrease in $T$.
+\end{lemma}
+
+\begin{proof}
+Indeed let $N$ be the sum of the three reciprocals. The expected decrease is $6/N$. Each edge with different signs contributes $4/N$ in variance, and at most two edges can have different signs. Both assertions are conditional on the state before the step. The number of fractional entries strictly decreases. At termination the remaining trace $Q$ is zero or $2p(1-p)$ for a pair $p,1-p$. The total expected cost so far is at most $(4/3)(T-\mathbb{E}Q)$.
+\end{proof}
+
+\subsection{The final two reads}\label{sec:4.2}
+
+Call an entry scheduled for certain inclusion an anchor. Suppose a pair of masses $p,1-p$ remains and an anchor of mass $z \in [1,\sqrt{2}]$ is available. We may still choose the whole design before any reads. Set
+\[
+\begin{gathered}
+y=z-1,\qquad P=p(1-p),\qquad \rho=\frac{z^2-1}{z^2+2},\\
+\alpha=\frac{10+(1-2y)(2p-1)^2}{16+22y+4y^2},\qquad \eta=\frac{3}{10+40y},\\
+r=\alpha P,\qquad c(v)=\tfrac12+z\bigl(\tfrac12+\eta(2v-1)\bigr).
+\end{gathered}
+\]
+
+With probability $r$ read both pair members and use coefficients $c(p),c(1-p)$. For each labeled member of mass $v\in\{p,1-p\}$ use probability $v-r/2$ to read that member and the anchor, giving the member coefficient $(v-c(v)r)/(v-r/2)$ and the anchor the balance to $1+z$. These probabilities sum to one. The coefficients have their prescribed means and sum to $1+z$ on each outcome. Indeed $0<\alpha \le 11/16$, $c(v)\ge 1/2$ and $\alpha (1-v)c(v)<1$. For the last inequality use $c(v)\le 5/4$ for $v\le 1/2$ and $c(v)\le 2$ otherwise. Thus every coefficient is nonnegative and only two reads are needed.
+
+\begin{lemma}\label{res:8}
+The last step costs at most
+\[
+\left(\frac32+\frac43\rho(1-\rho)\right)Q,\qquad Q=2P.
+\]
+\end{lemma}
+
+\begin{proof}
+On a sign input the variance is zero or four times a singleton coefficient variance by complementation. We show each coefficient variance is at most $(1-\delta )P$, where
+\[
+\delta=\frac14-\frac{2(z^2-1)}{(z^2+2)^2}=\frac14-\frac23\rho(1-\rho).
+\]
+Write $D(v)=1-\alpha (1-v)/2$ and $J(v)=(c(v)-1/2)^2 (1-v)/D(v)$. From the three outcomes above, division by $P$ gives the following variances for the member of mass $v$ and the anchor,
+\[
+\begin{gathered}
+V=1+\alpha ((c(v)-1)^2-1/2)+\alpha ^2 J(v),\\
+U=\alpha z^2 + \alpha ^2 (J(v)+J(1-v)).
+\end{gathered}
+\]
+Here $\alpha$ is symmetric in the pair. For example, the anchor loses $z$ on the first event and gains $r(c(v)-1/2)/(v-r/2)$ on the event that it is read with $v$.
+
+Here is a reproducible integer certificate. Put $B=16+22y+4y^2$, $E=10+40y$, $G=(z^2+2)^2$. Form
+\[
+\begin{gathered}
+M=8 G E^2 B^2 D(v)(1-\delta -V),\\
+N=16 G E^2 B^3 D(v) D(1-v)(1-\delta -U).
+\end{gathered}
+\]
+These are polynomials of bidegrees $(7,11)$ and $(10,13)$ in $(v,y)$. For each polynomial $f$ of bidegree $(n,m)$ expand
+\[
+(1+t)^n(12+12s)^m f\left(\frac{t}{1+t},\frac{5s}{12+12s}\right).
+\]
+All 96 and 154 coefficients respectively are positive integers, with minima $2755075038511104$ and $139525987379454148608$. This covers $0\le v\le 1$ and $0\le y\le 5/12$ by continuity. See \texttt{bounds.py} for the expansion and \texttt{Upper.lean} for polynomial identities using a different nonnegative decomposition. This proves Lemma~\ref{res:8}.
+\end{proof}
+
+\subsection{When a unit anchor is available}\label{sec:4.3}
+
+Let $k$ be the integer sum of the fractional probabilities. If $k\ge 2$ initially or a unit anchor is present, a remaining pair necessarily has a unit anchor. Indeed reducing $k$ creates unit entries and they stay integral. Use $z=1$ in Lemma~\ref{res:8}. By conditioning on the successive moves, using their prescribed conditional means, the total risk is at most
+\[
+\frac43(T-\mathbb E Q)+\frac32\mathbb E Q\le\frac32 T.
+\]
+This and Lemma~\ref{res:2} suffice in this case. The random changes above are all decided independently of the answers and their linear estimate lies in range. We need no bound on the regularity of a competing estimator.
+
+\subsection{One fractional slot}\label{sec:4.4}
+
+Now $k=1$. There are $b-1$ non-tail masses, all at least one. The fractional masses form the tail and sum to one. Write $P_*$ for the maximum of $p(1-p)$ over subset masses of the tail. Ordinary proportional sampling of one tail member has worst risk $4P_*\le 1$. This suffices for $T\ge 2/3$, and $b=1$ is already settled.
+
+If every non-tail mass is at least $\sqrt{2}$, restrict to inputs constant on each side of a maximizing split. This groups the tail into a pair of masses $p,1-p$. Any procedure can be simulated on this smaller instance, reusing a group's first answer on subsequent visits and padding to $b$ distinct queries. Thus the grouped adaptive value is a lower bound. The following two-sign test proves $A_* \ge (8/3)P_*$, so ordinary proportional sampling suffices.
+
+\begin{lemma}\label{res:9}
+For a pair $p,1-p$ and $b-1$ other masses, with budget $b$, take any $0\le \rho <1$ such that every other mass squared is at least $\lambda =(1+\rho )/(1-\rho )$. The adaptive risk is at least $2(1+\rho )p(1-p)$.
+\end{lemma}
+
+\begin{proof}
+Give the pair fair signs $X,Y$ of correlation $-\rho$ with the others independent and fair. Let $H$ be the weighted sum of the latter. Put $K=H+(X+Y)/(1-\rho )$. Pointwise unbiasedness implies for any input law and comparison variable $K$ determined by the input,
+\[
+\mathbb E(Y_{\mathrm{out}}-L)^2=\mathbb E(Y_{\mathrm{out}}-K)^2-\mathbb E(L-K)^2,
+\]
+where $Y_{\mathrm{out}}$ denotes the output in sign units. Conditional on a seed, each full-depth leaf consists of all completions of its observed signs. Therefore the conditional variance of $K$ at a leaf is at least $\lambda$, whether one of the pair or a different entry is missing. Subtracting $\mathbb{E}(L-K)^2$ gives the result by expansion. Take $\rho =1/3$ for the application above.
+\end{proof}
+
+\subsection{A correlated test with many small entries}\label{sec:4.5}
+
+It remains to consider $T<2/3$ and lightest non-tail mass $1\le z<\sqrt{2}$. Use the triangle steps of Lemma~\ref{res:7} and then Lemma~\ref{res:8} with this anchor. Every triangle move here merges two masses by giving their sum to one of them. In particular $Q\le 2P_*$ on every path and $\mathbb{E} Q\le T$. We need a lower bound that accounts for the excess over $3/2$ in Lemma~\ref{res:8}.
+
+\begin{lemma}\label{res:10}
+Let $a$ be the largest tail mass, $q=1-a$ and $s_1,\ldots ,s_m$ the remaining tail masses. Set $\rho =(z^2-1)/(z^2+2)$. Then
+\[
+A_* \ge T+2\rho a q-\rho ^2 (q^2-\sum_i s_i^2).
+\]
+\end{lemma}
+
+\begin{proof}
+Give $a$ a fair sign $X$. Conditionally on it draw independent signs $Y_i$ with mean $-\rho X$ for the other tail members. Use independent fair signs for all non-tail entries independent of this experiment. Let $H$ be their weighted sum and put
+\[
+\begin{gathered}
+\gamma=\frac{\rho}{1-\rho},\qquad \lambda=1+2\gamma,\qquad z^2=1+3\gamma,\\
+K=H+X+\sum_{i=1}^m\frac{Y_i+\rho X}{1-\rho}.
+\end{gathered}
+\]
+In particular $0\le \gamma \le 1/3$. We claim that each full-depth leaf conditional on a seed has variance of $K$ at least $m \lambda$.
+
+Suppose $j$ of the $Y_i$ were read. If $X$ was read, exactly $j$ non-tail entries are hidden. Their variance is at least $j z^2$ and the unseen tail signs add $(m-j)\lambda$. If $X$ was missed, $j\ge 1$ and $j-1$ non-tail entries are hidden. Condition first on $X$. These sources now give at least $(m-1)\lambda +(j-1)\gamma$. The conditional mean adds variance
+\[
+(1+j\gamma)^2\operatorname{Var}(X\mid\text{observations}).
+\]
+The leaf description in Lemma~\ref{res:9} gives posterior odds between $\lambda ^{-j}$ and $\lambda ^j$. Hence the last variance of $X$ is at least $1/\cosh^2(j\ln(\lambda)/2)$.
+
+To verify that the sum suffices, set $t=(j-1)\gamma$. We need only treat $t\le \lambda \le 5/3$. With $h=(j-1)\ln (\lambda )/2\le t$ we have
+\[
+\begin{gathered}
+\sqrt{\lambda}\cosh\bigl(j\ln(\lambda)/2\bigr)=(1+\gamma)\cosh h+\gamma\sinh h\\
+\le (1+\gamma)(1+t/2+2t^2/3).
+\end{gathered}
+\]
+Indeed $\cosh t\le 1+2t^2/3$ and $\sinh t\le 2t$ on this interval, by summing geometric majorants of the series with ratios $25/108$ after the quadratic term and $25/54$ after the linear term. Also $\gamma /(1+\gamma )\le 1/4$. Now
+\[
+\begin{aligned}\sqrt{1-t/\lambda}\,(1+t/2+2t^2/3)&\le (1-3t/10)(1+t/2+2t^2/3)\\&\le 1+3t/4.\end{aligned}
+\]
+For the second inequality the difference is $t(11/20-31t/60+t^2/5)\ge 0$. Since $(1+\gamma )(1+3t/4)\le 1+j \gamma$, the extra variance is at least $\lambda -t$. This proves the claim for arbitrarily many tail entries.
+
+Finally $\mathbb{E}(K-H)^2=1+m \lambda$ and $\mathbb{E}(K-H)(L-H)=1$ by conditional independence. Subtracting $\mathbb{E}(L-K)^2$ from $m \lambda$ gives $1-\mathbb{E}(L-H)^2$, which expands to the bound in Lemma~\ref{res:10}.
+\end{proof}
+
+\textbf{The rational bound.} We have $a\ge\sum_{\mathrm{tail}}p_i^2=1-T>1/3$, so $q\le 2a$. Therefore Lemma~\ref{res:10} gives $A_*\ge T+2\rho (1-\rho )a q$. Moreover $P_*\le 9a q/8$, since $P_*=a q$ if $a\ge 1/2$, and $a q\ge 2/9$ otherwise. Thus
+\[
+\begin{gathered}
+F_*\le\frac43(T-\mathbb E Q)+\left(\frac32+\frac43\rho(1-\rho)\right)\mathbb E Q\\
+\le\frac32 T+3\rho(1-\rho)a q\le\frac32 A_*.
+\end{gathered}
+\]
+The algorithm needs no maximizing split. After computing the threshold it can use a list of fractional entries, at most $n$ local moves and constant real arithmetic per move. Exact rational sampling may have larger bit complexity.
+
+\subsection{Large total inclusion variance}\label{sec:4.6}
+
+There is a separate useful bound for large $T$. At each step of ordinary rounding, choose among all fractional pairs with probability proportional to $d_i d_j / \Delta (p_i,p_j)$. Write $N$ for the sum of these weights and $T'$ for the next trace. The cost for any signs is $4D_+ D_- /N$, with $D_+,D_-$ the sums of $d_i$ in the two sign classes. The expected trace drop is $(T^2-\sum_i d_i^2)/N$. The ratio is at most two by Lemma~\ref{res:3} and at most $T/(T-1/4)$ for $T>1/4$, since $4D_+ D_- \le T^2$ and $d_i\le 1/4$.
+Put $g(T)=2T$ for $0\le T\le 1/2$ and
+\[
+g(T)=T+\frac{1+\ln(4T-1)}{4}\qquad(T>1/2).
+\]
+This concave function has derivative equal to the better applicable bound. Thus the variance cost is at most $g'(T)(T-\mathbb{E}T')\le g(T)-\mathbb{E}g(T')$. Summation gives $F/A\le g(T)/T$, tending to one. For example $T\ge 7$ gives $g(T)/T<2/\sqrt{3}$ since $\ln 27<3.3$ and $g(T)/T$ decreases there. Large total inclusion variance excludes extremal sequences even when the dimension grows.
+
+\subsection{The best constant for the independent-sign comparison}\label{sec:4.7}
+
+The gap between the elementary factor two and $3/2$ comes from the choice of sampling rule. A smaller gap persists even after optimizing the rule, if we insist on using $T$ as our only lower bound in the presence of a unit anchor. We now locate this obstruction exactly.
+
+\begin{theorem}\label{res:11}
+Put $K_0=2\sqrt{33}-10$. For all weights $F_*\le K_0 A_*$. On instances with $k\ge 2$ or a unit anchor the exact supremum of $F_* / T$ is $K_0$, attained already at masses $(1/2,1/2,1)$ and budget two.
+\end{theorem}
+
+\begin{proof}
+\textbf{Necessity for the benchmark.} In that example $T=1/2$. On binary data symmetrize a fixed schedule by swapping the light entries and by complementation. Take conditional means given the set and its values. Write $r$ for the probability of reading both light entries. In probability units, two equal bits force the common answer, and disagreeing light bits give $1/2$ by symmetry. If a light and the heavy bit were read and only the light bit is one, write $u$ for the output. Unbiasedness at one light bit positive gives $(1-r)u=1/2-r$, so $r\le 1/2$. The sign risks at one heavy bit positive and one light bit positive respectively are
+\[
+\frac{4r}{1-r},\qquad \frac{1-3r+4r^2}{1-r}.
+\]
+The first increases. The second decreases up to the crossing $r_0=(7-\sqrt{33})/8$ as its derivative has numerator $-2+8r-4r^2$. At the crossing both equal $\sqrt{33}-5$. These constraints suffice on every vertex by symmetry, and the fixed extension of Proposition~\ref{res:4} attains this risk. In particular $A=F$ on the example. The exact obstruction for this proof method gives no matching lower bound on $C$.
+
+\textbf{Refining the rule.} Retain the triangle construction. The following replacements sharpen the proof, with decimals denoting rationals. Allow $1\le z\le 1.4301$, use $y=z-1$ and $\rho =(z^2-1)/(z^2+2)$ as before, and set $t=\sqrt{33}$. Use
+\[
+\alpha=\frac{(7-t)/2+0.068(1-2y)(2p-1)^2}{1+11y/8+y^2/4},\qquad \eta=\frac{t-1}{16(1+4y)}.
+\]
+
+These choices match $r_0$ at $z=1$, $p=1/2$ and flatten the member variance there. The bounds $\alpha <0.70$, $0<\eta <0.30$ suffice for the coefficient check in Section~\ref{sec:4.2}. The new variance bound in Lemma~\ref{res:8} uses
+\[
+\begin{gathered}\delta=6-t-0.65\rho(1-1.025\rho),\\2(1-\delta)=K_0+1.30\rho(1-1.025\rho).\end{gathered}
+\]
+
+To check it use the same $M,N$ as in Section~\ref{sec:4.2} with $B=1+11y/8+y^2/4$, $E=1+4y$, and $G$ unchanged. Split $v$ at $1/2$. For each polynomial $f$ of bidegree $(n,m)$ and $i=0,1$ form
+\[
+(2+2u)^n(10000+10000s)^m f\left(\frac{i+(i+1)u}{2+2u},\frac{4301s}{10000+10000s}\right).
+\]
+All coefficients are nonnegative. Of the 192 and 308 coefficients for $M$ and $N$ respectively, four in each list vanish. The verifier \texttt{sharp.py} reduces each entry to $a+b \sqrt{33}$ for rationals $a,b$, comparing $a^2$ with $33b^2$ if their signs differ. This proves the unit-anchor assertion by Lemma~\ref{res:7}.
+
+\textbf{Completing the benchmark comparison.} In the one-slot case use ordinary proportional sampling if $T\ge 0.672$ or $z\ge 1.4301$. In the first case $1/T<K_0$. In the second Lemma~\ref{res:9} applied to the maximizing split gives $F/A\le 1+1/z^2<K_0$ by taking $\rho =(z^2-1)/(z^2+1)$. As before one read is immediate.
+
+For the remaining cases Lemma~\ref{res:10} still holds. Now $\gamma \le 0.35$ and $\lambda \le 1.70$. In its posterior proof write $u=(j-1)\gamma \le \lambda$. Series bounds give $\cosh u\le 1+0.68u^2$ and $\sinh u\le 2u$ by the same argument with ratios $1.70^2/12$ and $1.70^2/6$. Since $\gamma /(1+\gamma )\le 0.26$, use
+\[
+\begin{aligned}\sqrt{1-u/\lambda}\,(1+0.52u+0.68u^2)&\le (1-0.29u)(1+0.52u+0.68u^2)\\&\le 1+0.74u.\end{aligned}
+\]
+The last difference is $u(0.51-0.5292u+0.1972u^2)\ge 0$, and $(1+\gamma )(1+0.74u)\le 1+j \gamma$.
+
+We have $a>0.328$, so $q\le 2.05a$, $P_*\le 8 a q/7$ and $Q\le 16 a q/7$. Define $B_0=\rho (1-1.025\rho )\ge 0$. Lemma~\ref{res:10} gives $A_*\ge T+2B_0 a q$. Thus
+\[
+\begin{aligned} F_* &\le \tfrac43(T-\mathbb E Q)+(K_0+1.30 B_0)\mathbb E Q\\&\le K_0 T+1.30 B_0\,\frac{16 a q}{7}\le K_0 A_*.\end{aligned}
+\]
+
+This completes the sharpened comparison. For rational masses the first rule uses rational arithmetic throughout. The sharper one requires comparisons in $\mathbb{Q}(\sqrt{33})$ only at the final decision and can use an exact random draw by successively refining a uniform number in dyadic intervals.
+\end{proof}
+
+\subsection{A strict improvement beyond the benchmark}\label{sec:4.8}
+
+The exact example for Theorem~\ref{res:11} has no feedback gap at all. Could a sequence in growing dimension saturate both comparisons at once? The following argument rules this out and proves the stated upper bound $C\le 1.489$.
+
+\begin{proof}
+First, when the final pair lies outside $0.4<p<0.6$, the multiplier of $Q$ in the refined variance bound can be decreased by $0.00013$. To check this, increase the refined $\delta$ in the two polynomial tests by $0.000065$. Use the same substitution for $y$ and use $v=(i+(i+1)u)/(5+5u)$ for $i=0,1,3,4$, with clearing factor $(5+5u)^n$. All 384 and 616 coefficients respectively are strictly positive. These checks are also in \texttt{sharp.py}.
+
+Assume $F_*>1.489 A_*$. Ordinary proportional sampling already excludes the one-slot cases $T\ge 0.672$ and $z\ge 1.4301$, since $1/0.672$ and $1+1/1.4301^2$ are both below $1.489$. In the remaining one-slot case put $X=B_0 a q$. In the unit-anchor argument take $X=0$. Write $D=T-\mathbb{E}Q$, and $U=\mathbb E[Q\,\mathbf1_{\text{outside}}]$ where ``outside'' refers to the preceding test. Then
+\[
+\begin{gathered}
+F_* \le \tfrac43 D+1.489126\mathbb E Q + 1.30\cdot\tfrac{16}{7} X-0.00013 U,\\
+A_* \ge D+\mathbb{E}Q+2X.
+\end{gathered}
+\]
+Here $K_0<1.489126$ and $\mathbb{E}Q\le 1/2$. Subtraction yields
+\[
+0.155 D+0.00013 U+\left(2\cdot 1.489-1.30\cdot\tfrac{16}{7}\right)X < 0.000126\mathbb E Q.
+\]
+Consequently $T<0.5005$, $X<0.0096$ and $A_*<0.521$ by substitution into the fixed upper bound.
+
+Let $\widehat p$ be the inclusion vector when the triangle steps stop, before the last rule. Its coordinate means are $p_i$ and hence $\mathbb{E} \sum_i (\widehat p_i-p_i)^2=D$. There must be a realization with a pair inside the middle fifth and
+\[
+\sum_i(\widehat p_i-p_i)^2<\frac{0.000126\,Q}{0.155}\le\frac{0.000063}{0.155}<0.021^2.
+\]
+Otherwise averaging the reverse inequality over the inside event contradicts the strict inequality above, since $0.00013>0.000126$. The two corresponding original masses therefore lie between $0.379$ and $0.621$. They contribute at least $2(0.25-0.121^2)$ to $T$, leaving less than $0.03$ for every other entry combined.
+
+The remaining entries round to zero or one in the chosen realization, including exactly $b-1$ ones. Their total distance to those endpoints is below $0.031$. Indeed each distance is below $0.021$, and the trace contribution of a distance $d$ is $d(1-d)$. Group all entries rounded to zero with the smaller of the two pair members. Keep the $b-1$ others separate. As in Lemma~\ref{res:9} this yields a lower bound with exactly one omission. Write the new pair masses as $1-d,1-e$. The total of the threshold inclusion probabilities was $b$, so $d+e$ is one minus the total deficit among the entries rounded to one. Also $|d-e|\le 0.242$ because adding less than $0.031$ to the smaller member cannot increase the difference past this bound.
+
+Use pair correlation $-1/4$ and independent fair signs elsewhere. In the comparison variable use coefficient one for each pair member and the larger of one and its actual mass for every other entry. Every leaf has conditional variance at least $15/16$. The squared discrepancy from the other coefficients sums to at most $0.031^2$. Thus
+\[
+A_*\ge\frac{15}{16}-\frac38(d+e)^2-\frac58(d-e)^2-0.031^2>0.524,
+\]
+contradicting the preceding upper bound. This proves Theorem~\ref{res:1}.
+\end{proof}
+The small numerical change distinguishes the exact benchmark factor from the feedback price itself.
+
+\section{What if the light mass is split?}\label{sec:5}
+
+Let $b$ entries have unit mass and let any finite number of other entries have total mass $s\le 1$. The budget is still $b$. This gives two different limits.
+
+\begin{theorem}\label{res:12}
+As $b \to \infty$ and $s \to 0$ jointly, $A_* /s \to 2$ and $F_* /s \to 4/\sqrt{3}$ uniformly in the split. For fixed $s \in (0,1]$, if $b \to \infty$ and the largest small mass tends to zero, the limits instead are
+\[
+A_*\to 2s,\qquad F_*\to\begin{cases}2s &\text{if }s\ge 1/2,\\ q_1+s^2/q_1 &\text{if }s<1/2,\end{cases}
+\]
+
+where $q_1$ solves $q_1^2=(3-4q_1)s^2$ in $(0,1/2)$ for $s<1/2$.
+\end{theorem}
+
+\begin{figure}[htbp]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(409,152)
+\small
+\linethickness{0.35pt}
+\multiput(33,20)(0,24){6}{\color{gridgray}\line(1,0){366}}
+\multiput(33,20)(61,0){7}{\line(0,-1){3}}
+\multiput(216,20)(0,4){30}{\color{diffuse}\line(0,1){1.4}}
+\multiput(277,20)(0,4){30}{\color{single}\line(0,1){1.4}}
+\put(297,128){\color{single}\linethickness{1.4pt}\line(1,0){16}}
+\put(317,128){\makebox(0,0)[l]{One light entry}}
+\put(297,104){\color{diffuse}\linethickness{1.4pt}\line(1,0){16}}
+\put(317,104){\makebox(0,0)[l]{Diffuse light mass}}
+\put(27,20){\makebox(0,0)[r]{0\%}}
+\put(27,44){\makebox(0,0)[r]{3\%}}
+\put(27,68){\makebox(0,0)[r]{6\%}}
+\put(27,92){\makebox(0,0)[r]{9\%}}
+\put(27,116){\makebox(0,0)[r]{12\%}}
+\put(27,140){\makebox(0,0)[r]{15\%}}
+\put(33,8){\makebox(0,0){$0$}}
+\put(94,8){\makebox(0,0){$1/6$}}
+\put(155,8){\makebox(0,0){$1/3$}}
+\put(216,8){\makebox(0,0){$1/2$}}
+\put(277,8){\makebox(0,0){$2/3$}}
+\put(338,8){\makebox(0,0){$5/6$}}
+\put(399,8){\makebox(0,0){$1$}}
+\linethickness{1.35pt}
+{\color{single}
+\qbezier(33.0000,127.1797)(35.0333,125.7734)(37.0667,124.3672)
+\qbezier(37.0667,124.3672)(39.1000,122.9664)(41.1333,121.5656)
+\qbezier(41.1333,121.5656)(43.1667,120.1709)(45.2000,118.7762)
+\qbezier(45.2000,118.7762)(47.2333,117.3881)(49.2667,116.0000)
+\qbezier(49.2667,116.0000)(51.3000,114.6191)(53.3333,113.2381)
+\qbezier(53.3333,113.2381)(55.3667,111.8649)(57.4000,110.4917)
+\qbezier(57.4000,110.4917)(59.4333,109.1269)(61.4667,107.7620)
+\qbezier(61.4667,107.7620)(63.5000,106.4060)(65.5333,105.0501)
+\qbezier(65.5333,105.0501)(67.5667,103.7036)(69.6000,102.3571)
+\qbezier(69.6000,102.3571)(71.6333,101.0208)(73.6667,99.6844)
+\qbezier(73.6667,99.6844)(75.7000,98.3587)(77.7333,97.0331)
+\qbezier(77.7333,97.0331)(79.7667,95.7188)(81.8000,94.4044)
+\qbezier(81.8000,94.4044)(83.8333,93.1020)(85.8667,91.7996)
+\qbezier(85.8667,91.7996)(87.9000,90.5098)(89.9333,89.2200)
+\qbezier(89.9333,89.2200)(91.9667,87.9433)(94.0000,86.6667)
+\qbezier(94.0000,86.6667)(96.0333,85.4038)(98.0667,84.1410)
+\qbezier(98.0667,84.1410)(100.1000,82.8927)(102.1333,81.6443)
+\qbezier(102.1333,81.6443)(104.1667,80.4110)(106.2000,79.1778)
+\qbezier(106.2000,79.1778)(108.2333,77.9602)(110.2667,76.7427)
+\qbezier(110.2667,76.7427)(112.3000,75.5416)(114.3333,74.3404)
+\qbezier(114.3333,74.3404)(116.3667,73.1563)(118.4000,71.9722)
+\qbezier(118.4000,71.9722)(120.4333,70.8058)(122.4667,69.6394)
+\qbezier(122.4667,69.6394)(124.5000,68.4914)(126.5333,67.3433)
+\qbezier(126.5333,67.3433)(128.5667,66.2142)(130.6000,65.0852)
+\qbezier(130.6000,65.0852)(132.6333,63.9758)(134.6667,62.8664)
+\qbezier(134.6667,62.8664)(136.7000,61.7773)(138.7333,60.6882)
+\qbezier(138.7333,60.6882)(140.7667,59.6201)(142.8000,58.5520)
+\qbezier(142.8000,58.5520)(144.8333,57.5055)(146.8667,56.4590)
+\qbezier(146.8667,56.4590)(148.9000,55.4348)(150.9333,54.4106)
+\qbezier(150.9333,54.4106)(152.9667,53.4094)(155.0000,52.4081)
+\qbezier(155.0000,52.4081)(157.0333,51.4305)(159.0667,50.4528)
+\qbezier(159.0667,50.4528)(161.1000,49.4994)(163.1333,48.5461)
+\qbezier(163.1333,48.5461)(165.1667,47.6176)(167.2000,46.6891)
+\qbezier(167.2000,46.6891)(169.2333,45.7862)(171.2667,44.8833)
+\qbezier(171.2667,44.8833)(173.3000,44.0066)(175.3333,43.1300)
+\qbezier(175.3333,43.1300)(177.3667,42.2801)(179.4000,41.4303)
+\qbezier(179.4000,41.4303)(181.4333,40.6080)(183.4667,39.7857)
+\qbezier(183.4667,39.7857)(185.5000,38.9915)(187.5333,38.1974)
+\qbezier(187.5333,38.1974)(189.5667,37.4320)(191.6000,36.6667)
+\qbezier(191.6000,36.6667)(193.6333,35.9307)(195.6667,35.1948)
+\qbezier(195.6667,35.1948)(197.7000,34.4889)(199.7333,33.7831)
+\qbezier(199.7333,33.7831)(201.7667,33.1079)(203.8000,32.4327)
+\qbezier(203.8000,32.4327)(205.8333,31.7889)(207.8667,31.1450)
+\qbezier(207.8667,31.1450)(209.9000,30.5331)(211.9333,29.9212)
+\qbezier(211.9333,29.9212)(213.9667,29.3418)(216.0000,28.7624)
+\qbezier(216.0000,28.7624)(218.0333,28.2162)(220.0667,27.6700)
+\qbezier(220.0667,27.6700)(222.1000,27.1576)(224.1333,26.6451)
+\qbezier(224.1333,26.6451)(226.1667,26.1671)(228.2000,25.6890)
+\qbezier(228.2000,25.6890)(230.2333,25.2459)(232.2667,24.8028)
+\qbezier(232.2667,24.8028)(234.3000,24.3953)(236.3333,23.9877)
+\qbezier(236.3333,23.9877)(238.3667,23.6163)(240.4000,23.2449)
+\qbezier(240.4000,23.2449)(242.4333,22.9103)(244.4667,22.5756)
+\qbezier(244.4667,22.5756)(246.5000,22.2782)(248.5333,21.9808)
+\qbezier(248.5333,21.9808)(250.5667,21.7213)(252.6000,21.4618)
+\qbezier(252.6000,21.4618)(254.6333,21.2407)(256.6667,21.0196)
+\qbezier(256.6667,21.0196)(258.7000,20.8375)(260.7333,20.6554)
+\qbezier(260.7333,20.6554)(262.7667,20.5128)(264.8000,20.3703)
+\qbezier(264.8000,20.3703)(266.8333,20.2678)(268.8667,20.1653)
+\qbezier(268.8667,20.1653)(270.9000,20.1034)(272.9333,20.0415)
+\qbezier(272.9333,20.0415)(274.9667,20.0207)(277.0000,20.0000)
+}
+{\color{diffuse}
+\qbezier(33.0000,127.1797)(35.0333,124.9720)(37.0667,122.7643)
+\qbezier(37.0667,122.7643)(39.1000,120.5867)(41.1333,118.4092)
+\qbezier(41.1333,118.4092)(43.1667,116.2634)(45.2000,114.1176)
+\qbezier(45.2000,114.1176)(47.2333,112.0052)(49.2667,109.8928)
+\qbezier(49.2667,109.8928)(51.3000,107.8153)(53.3333,105.7379)
+\qbezier(53.3333,105.7379)(55.3667,103.6969)(57.4000,101.6559)
+\qbezier(57.4000,101.6559)(59.4333,99.6529)(61.4667,97.6499)
+\qbezier(61.4667,97.6499)(63.5000,95.6863)(65.5333,93.7227)
+\qbezier(65.5333,93.7227)(67.5667,91.8001)(69.6000,89.8774)
+\qbezier(69.6000,89.8774)(71.6333,87.9970)(73.6667,86.1166)
+\qbezier(73.6667,86.1166)(75.7000,84.2798)(77.7333,82.4429)
+\qbezier(77.7333,82.4429)(79.7667,80.6510)(81.8000,78.8591)
+\qbezier(81.8000,78.8591)(83.8333,77.1132)(85.8667,75.3674)
+\qbezier(85.8667,75.3674)(87.9000,73.6688)(89.9333,71.9703)
+\qbezier(89.9333,71.9703)(91.9667,70.3201)(94.0000,68.6699)
+\qbezier(94.0000,68.6699)(96.0333,67.0692)(98.0667,65.4684)
+\qbezier(98.0667,65.4684)(100.1000,63.9181)(102.1333,62.3677)
+\qbezier(102.1333,62.3677)(104.1667,60.8687)(106.2000,59.3697)
+\qbezier(106.2000,59.3697)(108.2333,57.9228)(110.2667,56.4759)
+\qbezier(110.2667,56.4759)(112.3000,55.0820)(114.3333,53.6880)
+\qbezier(114.3333,53.6880)(116.3667,52.3477)(118.4000,51.0074)
+\qbezier(118.4000,51.0074)(120.4333,49.7214)(122.4667,48.4353)
+\qbezier(122.4667,48.4353)(124.5000,47.2041)(126.5333,45.9729)
+\qbezier(126.5333,45.9729)(128.5667,44.7970)(130.6000,43.6211)
+\qbezier(130.6000,43.6211)(132.6333,42.5008)(134.6667,41.3806)
+\qbezier(134.6667,41.3806)(136.7000,40.3165)(138.7333,39.2523)
+\qbezier(138.7333,39.2523)(140.7667,38.2444)(142.8000,37.2366)
+\qbezier(142.8000,37.2366)(144.8333,36.2852)(146.8667,35.3339)
+\qbezier(146.8667,35.3339)(148.9000,34.4392)(150.9333,33.5444)
+\qbezier(150.9333,33.5444)(152.9667,32.7063)(155.0000,31.8683)
+\qbezier(155.0000,31.8683)(157.0333,31.0869)(159.0667,30.3054)
+\qbezier(159.0667,30.3054)(161.1000,29.5806)(163.1333,28.8557)
+\qbezier(163.1333,28.8557)(165.1667,28.1872)(167.2000,27.5188)
+\qbezier(167.2000,27.5188)(169.2333,26.9065)(171.2667,26.2942)
+\qbezier(171.2667,26.2942)(173.3000,25.7379)(175.3333,25.1815)
+\qbezier(175.3333,25.1815)(177.3667,24.6807)(179.4000,24.1799)
+\qbezier(179.4000,24.1799)(181.4333,23.7342)(183.4667,23.2886)
+\qbezier(183.4667,23.2886)(185.5000,22.8976)(187.5333,22.5067)
+\qbezier(187.5333,22.5067)(189.5667,22.1700)(191.6000,21.8332)
+\qbezier(191.6000,21.8332)(193.6333,21.5501)(195.6667,21.2671)
+\qbezier(195.6667,21.2671)(197.7000,21.0370)(199.7333,20.8070)
+\qbezier(199.7333,20.8070)(201.7667,20.6293)(203.8000,20.4516)
+\qbezier(203.8000,20.4516)(205.8333,20.3257)(207.8667,20.1997)
+\qbezier(207.8667,20.1997)(209.9000,20.1247)(211.9333,20.0497)
+\qbezier(211.9333,20.0497)(213.9667,20.0248)(216.0000,20.0000)
+}
+\put(277,20){\line(1,0){122}}
+\end{picture}
+\caption{Limiting reduction $1-A/F$ against the total light mass $s$ in units of one heavy entry. The left endpoint is a limit. Both curves remain zero after their respective transitions.}
+\label{fig:phases}
+\end{figure}
+
+\begin{proof}
+\textbf{Vanishing total.} Restrict to identical small signs for the lower bounds. For upper bounds simulate the light query by reading one member proportionally to mass. Let $X$ be the representative's sign, drawn in advance, and let $R(x)$ be the single-light risk at fixed heavy inputs and light value $x$. Conditional unbiasedness gives risk $\mathbb{E} R(X)+s^2 \operatorname{Var}(X) \le \sup_x R(x)+s^2$. Here one must average the conditional risks before adding the variance of their targets. Proposition~\ref{res:6} suffices for the adaptive limit. For the fixed limit use its provisional formula with constant $t=\sqrt{3}$, $q=s t/(1+s t)$ and clip radius $r=1-1/t$. Range holds for $b\ge 6$ by the same argument. Inside the upper slack region the maximum correction is $s(2t-1)$, while headroom is at least $s+(b-1)/t$. The conditional risk divided by $s$ is the same quadratic as in Proposition~\ref{res:6}. Replacing each clipped $v_j$ by the clipped full mean costs $O(1/b)$ uniformly, since the clipped argument has bounded derivative in that quadratic. The average is then at most
+\[
+t(1-z^2)+t((z-r)_+ +1/t)^2, \quad z=|m|.
+\]
+On the first piece its maximum is at zero, on the second it is affine. The endpoint values at zero and one coincide at $4/\sqrt{3}$. This proves the joint limit, including the single-light case.
+
+\textbf{Diffuse mass.} Write $e$ for the sum of squared small masses, tending to zero. The independent-sign bound is $2s+s^2/b-e$. For any fixed schedule let $q$ be the expected number of small entries read. The inclusion bound and Cauchy give $q+s^2/q-e$, since the heavy omission probabilities sum to $q$. The probability of reading at least one small entry is at most $q$, so the all-opposed test still gives $E(q)$ (vacuous for $q>1$). Minimizing the maximum of the two limiting bounds gives the stated fixed limit. Indeed $q+s^2/q$ decreases to $q=s$ and $E(s)\le 2s$ exactly for $s\ge 1/2$. Otherwise the crossing is at $q_1$.
+
+For upper bounds again choose one small representative in advance. Use the averaged implementation of Theorem~\ref{res:5}. Write $y$ for the absolute weighted mean sign of the small group. Conditioning on the representative, including its contribution to the variance of the target, bounds risk up to uniform $o(1)$ for each fixed continuous choice of $q$ by
+\[
+q(1-z^2)+\frac{q}{1-q}\bigl((z-r)_+ +(1-r)y\bigr)^2+\frac{s^2}{q}(1-y^2).
+\]
+The last coefficient is $s^2/q$ because the first squared term in the light-sign variable contributes $s^2 (1-q)/q$ times its variance and the target contributes another $s^2$. For constant $q$ again only zero and one need be checked. At zero the worst value is $q+s^2/q$. At one, maximizing over $y$ gives $E(q)$ for $q\le 1/2$ and $s^2/q^2$ otherwise, by clipping $(1-q)/q$ to the unit interval. Taking $q=q_1$ below the transition and $q=s$ above it proves the fixed upper bound for $s<1$. At $s=1$ use any constant $q<1$ close to one, then pass to the limit.
+
+Below the transition the adaptive rule takes the same form as before with cap $2s/(1+2s)$. On $z\le s$ and the middle interval ($r=z$), the maximum in $y$ occurs at zero and the same inequality $1-z^2\le 1-(z-s)^2$ on the middle interval suffices. On the capped interval check its left endpoint and one by convexity. At one the cap gives $E(q)=2s$. This proves Theorem~\ref{res:12}.
+\end{proof}
+
+\section{One lighter member among the large entries}\label{sec:6}
+
+One might try to improve the lower witness by making the large masses unequal. Here is a setting in which that actually weakens the separation.
+
+\begin{theorem}\label{res:13}
+Let the masses be $s,1,z,\ldots ,z$ with $N$ copies of a fixed $z>1$ and budget $N+1$. Let $s \to 0$ and $N \to \infty$ jointly. Put $\rho =(z^2-1)/(z^2+1)$. Then
+\[
+\frac{A_*}{s}\to 2(1+\rho),\qquad\limsup F/A<\frac{2}{\sqrt{3}}.
+\]
+The assertions persist with any number of additional entries of mass at least $z$ and a corresponding increase of the budget. The upper strategies simply read these extra entries and add their exact contributions.
+\end{theorem}
+
+\begin{proof}
+For the lower bound, rescale by $1/(1+s)$ and apply Lemma~\ref{res:9} to the pair $s,1$ after scaling. This gives $A_* \ge 2s(1+\rho _s)$ in the original sign units, where $\rho _s=(z^2-(1+s)^2)/(z^2+(1+s)^2)$. For the upper bounds the following last decision uses two reads.
+
+Write $x,h,g_j$ for the signs at masses $s,1,z$, and $S=h+z \sum_j g_j$. Reserve a uniform index $j$, read the other $N-1$ large signs, and let $v$ be their mean. In each of two regimes use positive rates $p,q$ and coefficients $u,c,d_1,d_2$ with $p d_1+q d_2=1$. Use the three outcomes
+\begin{center}
+\begin{tabular}{@{}ccl@{}}
+\toprule
+Probability & Omit & Output \\
+\midrule
+$s p$ & $h$ & $S-h+u+d_1 x$ \\
+$s q$ & $g_j$ & $S-z g_j+c+d_2 x$ \\[4pt]
+$1-s(p+q)$ & $x$ & $S+s\,\dfrac{p(h-u)+q(zg_j-c)}{1-s(p+q)}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $u$ depends only on the prefix, and $c$ may also use $h$. Direct summation gives conditional unbiasedness. All rates are bounded for each fixed $z$ and $s$ is sufficiently small.
+
+In the central regime take a scale $\ell >0$ and put
+\[
+\begin{gathered}
+p=\ell\rho,\qquad q=\ell(1-\rho)^2,\qquad d_1=\frac1\ell,\qquad d_2=\frac{1}{\ell(1-\rho)},\\
+u=0,\qquad c=zv+\frac{\rho h}{1-\rho}.
+\end{gathered}
+\]
+Near an extreme let $e$ be the sign of $v$. Choose $1/2\le d\le 1$ and $0<p\le d$, $q=1/d-p>0$. Use
+\[
+d_1=d_2=d, \quad u=e(1+s-d), \quad c=z v-e(d-s).
+\]
+With $\epsilon =1/\sqrt{N}$, use the central regime for $|v|\le 1-2\epsilon$ and the extreme one for $|v|\ge 1-\epsilon$, interpolating the regime probabilities linearly between. Check range separately. In the central regime at least $z(N-1)\epsilon$ of slack from the observed prefix dominates all bounded terms. Near the positive extreme, $0\le c\le z+s-d$ for large $N$ and the first two outputs are in range. In the last output the correction is at most
+\[
+s+\frac{s q z (1-v)}{1-s(p+q)},
+\]
+since $h,g_j\le 1$. The extra term fits in the prefix slack $z(N-1)(1-v)$. The lower end is distant and reflection handles the negative extreme.
+
+After division by $s$, the last outcome contributes $O(s)$. The other two give, up to $O(s)$,
+\[
+p(u-h+d_1 x)^2+q(c-z g_j+d_2 x)^2.
+\]
+We may replace $v$ by the full mean $m$ of the $g_j$ in this expression and in the mixing probabilities, with uniform error $O(1/(N \epsilon ))$. Indeed $|v-m|\le 2/(N-1)$, the terms are bounded and the extreme rule has positive mixing weight only away from zero. In the central regime averaging over $j$ cancels the cross term in $h x$ and bounds the result by
+\[
+\ell\bigl(\rho+\rho^2+(1-\rho)^2 z^2\bigr)+\frac{1+\rho}{\ell}=(\ell+1/\ell)(1+\rho).
+\]
+Near the positive extreme $1-m^2=O(\epsilon )$, and we need only bound
+\[
+p(1-d-h+d x)^2+q d^2 (x-1)^2.
+\]
+At the four corners the possible values are $0,4d,4p,4d+4p(1-2d)$, hence the maximum is $4d$. Use separate convexity and reflection again.
+
+For feedback take $\ell =1$ centrally and $p=d=(1+\rho )/2$ near the extremes. Both bounds give $2(1+\rho )$. For fixed sampling, if $\rho >\sqrt{3}-1$ simply sample one of the pair $1,s$ proportionally, giving risk $4s$. Otherwise initially take
+\[
+d=\frac{1+\rho}{\sqrt3},\qquad \ell=\frac{1}{d\bigl(\rho+(1-\rho)^2\bigr)}=\frac{\sqrt3}{1+\rho^3}.
+\]
+Use the same central rates in both regimes. They sum to $1/d$ and $p<d$ follows from
+\[
+(1+\rho )(1+\rho ^3)-3\rho =(\rho ^2+\rho -1)^2+\rho ^2 (1-\rho )>0.
+\]
+Since $1/\sqrt{3}<\ell <\sqrt{3}$, the central bound is strictly below $4(1+\rho )/\sqrt{3}$. Decrease $d$ slightly, recomputing $\ell =1/(d(\rho +(1-\rho )^2))$. All strict inequalities persist, and the extreme bound is now strictly below the same threshold. The set is sampled in advance since the regimes affect only the output. This proves the strict comparison.
+\end{proof}
+
+\section{Four entries and a check on the continuous domain}\label{sec:7}
+
+For masses $(1,1,2,2)$ and budget three, return to probability units. The following rational enclosures imply $0.372\% < 1-A/F < 0.374\%$.
+\[
+0.02022100 < F < 0.02022102, \quad 0.02014555 < A < 0.02014574.
+\]
+
+\textbf{Lower certificates.} On the sixteen vertices $x$ set $\theta _x=w \cdot x$. Choose positive $\lambda _x$ and real $\nu _x$. Minimize the sum of $\lambda _x Z^2+\nu _x Z$ over deterministic legal trees, summing across the sixteen vertices. At a leaf the minimizing constant is $-\sum_x\nu_x/(2\sum_x\lambda_x)$ clipped to $[0,1]$, over vertices reaching that leaf. Minimize recursively over every unread index, adding the two child costs. For fixed schedules minimize instead over the four possible omissions with their eight leaves. Subtract $\sum_x (\lambda _x \theta _x^2+\nu _x \theta _x)$ and divide by $\sum_x \lambda _x$. This is a lower bound by pointwise unbiasedness and averaging over the seed, with no symmetry assumption. The integer vectors in \texttt{four.py} give respectively $0.02022100664\ldots$ and $0.02014567996\ldots$. Symmetrization was used only to find short multipliers. No denominator is a probability of a selected set.
+
+\textbf{Upper certificates.} Read one random light and one random heavy entry, independently and uniformly. When the two bits agree read the remaining light entry with probability $\alpha$, otherwise with probability $\beta$. Read the remaining heavy entry on the complementary event. Output the common value for three identical bits, use complementation for two ones, and for a single one return the following values. For two lights and one heavy, use $a$ if the heavy is one and $b_0$ otherwise. For one light and two heavies use $c$ if the light is one and $d$ otherwise. Set
+\[
+b_0=\frac{\beta(1-a)}{\alpha+\beta},\qquad c=\frac{1/3-\beta(1-a)}{1-\beta},\qquad d=\frac{2/3-\beta a}{2-\alpha-\beta}.
+\]
+Use the following two triples,
+\[
+\begin{aligned}
+(\alpha,\beta,a)&=(0.166494,0.166494,0.348499) &&\text{for fixed sampling},\\
+(\alpha,\beta,a)&=(0.16332,0.13818,0.3122) &&\text{for feedback}.
+\end{aligned}
+\]
+The verifier enumerates the actual paths and checks all sixteen means.
+
+For general probabilities use independent auxiliary bits. Average the third-query probabilities over the first two bits and actually sample the third index with that law. Given the final set, average the output conditional on that set, integrating out the first pair as well. To compute this, let $P_j (x)$ and $U_j (x)$ be the probability of omitting $j$ and the unnormalized first moment on this event. Both are independent of bit $j$. Their multilinear extensions to $u$ can be evaluated from the visible entries when $j$ is omitted. Output $U_j(u)/P_j(u)$ on positive mass. This gives a legal unbiased probability. Merely simulating bits would have introduced an extra variance term.
+
+For each upper endpoint $R$, \texttt{four.py} verifies positivity of
+\[
+(R+\theta^2)\prod_j P_j-\sum_j U_j^2\prod_{i\ne j}P_i.
+\]
+Use homogeneous pairs $(1-u_i,u_i)$, giving every factor degree one per variable by inserting the constant polynomial one as needed. Each summand has six factors per variable. All $7^4$ coefficients are strictly positive in both checks. This proves the continuous upper bounds directly. The independent conic solver in \texttt{design.py} serves only as a numerical cross-check.
+
+\textbf{More general finite approximation.} For a grid with spacing $1/M$ let $A_M$ be the adaptive grid value. Then
+\[
+A_M\le A\le A_M+\frac{\sum_i w_i^2}{4M^2}.
+\]
+Round independently to adjacent grid points on demand. The conditional variance of the rounded target is at most the additive term. The fixed value already equals its binary restriction. Finite grid games admit convex programs. Carry probability mass at each history, split it among unqueried indices and pass each split unchanged to every possible answer. At a leaf of mass $p$ use first moment $u$ and second moment bound $v$ with $0\le u\le p$ and $u^2\le p v$, $v\ge 0$. Sum moments along paths compatible with each input and enforce its exact mean and risk bound. Conversely, conditional probabilities at positive mass and deterministic leaf means implement a feasible solution. Zero-probability histories need no divisions. This approximation does not establish equality with the binary game for general feedback.
+
+\subsection{Exactly which budgets allow a strict gain?}\label{sec:7.1}
+
+\begin{theorem}\label{res:14}
+For every $3\le b<n$ there is a nonempty open subset of the positive weight simplex on which $1-A/F>0.00372$. In conjunction with Proposition~\ref{res:4} this classifies the budgets admitting a strict gain.
+\end{theorem}
+
+\begin{proof}
+Work in unnormalized probability units, so the output lies between zero and the total mass and the target is the corresponding sum. Normalization divides both risks by the same squared mass. Start with the four entries above totaling one. Add $r=b-3$ entries of mass $M=10^7 r$ each when $r>0$. To reach dimension $n$, if necessary split off total mass $\epsilon =10^{-8}$ from the first light entry into $n-b-1$ equal positive entries. Retain the remainder of that light entry. Call the enlarged set of pieces one group. Without a split take $\epsilon =0$.
+
+For the upper bound read all added large entries. Simulate one query of the split group by one proportional draw, predetermined if needed. Conditional on that representative the four-entry algorithm is unbiased and has risk below $0.02014574$. The variance of the resulting random target is at most $\epsilon /6$ since the representative differs from the retained piece with probability $6 \epsilon$ and the group has mass $1/6$. Thus the adaptive risk in these units is below $0.020145742$.
+
+For the fixed lower bound restrict to identical bits within the split group. If a large entry is missed with probability $p$, two inputs differing only at that entry give identical outputs on that event with the same seed. The sum of squared errors on that event is at least $M^2/2$. A worst risk $R$ therefore implies $p\le 4R/M^2$. The probability $u$ of missing any large entry satisfies $u\le 4R/10^{14}$, also true without extra entries.
+
+Now set all the large entries to zero. The output on the small block is nonnegative but may exceed one. Replacing this by an assumed unit upper bound would invalidate the reduction. Use the lower certificate above with minimizer $\max\bigl\{0,-\sum_x\nu_x/(2\sum_x\lambda_x)\bigr\}$ and the new multipliers in \texttt{padding.py}. The same multipliers give bounds $B>0.02022099$ for any fixed three reads and $H$ for all four reads, with $0\le B-H<147000$. These are bounds on the penalized objective including the subtracted target terms. Conditional unbiasedness on a chosen set is unnecessary. If all large entries are included, at most three small coordinates are seen. Otherwise allow all four. Averaging over the seed cancels the linear penalties only after the two cases are combined. Thus
+\[
+R\ge B-u(B-H)\ge B-\frac{4R\cdot147000}{10^{14}},\qquad R>0.02022098.
+\]
+This proves the numerical separation.
+
+For continuity, given nearby positive weights write $w'=(1-d)w+d v$ with $v$ a probability vector and $d=\max_i (1-w'_i/w_i)$ tending to zero. When $d>0$, with probability $d$ use one draw from $v$ and otherwise use an estimator for $w$. The mixture is unbiased for $w'$ and its risk increases by at most $d/4+d$ by total variance. This works in both classes. Exchange $w,w'$ and take infima to finish.
+\end{proof}
+
+\section{A constrained self-distillation experiment}\label{sec:8}
+
+For a fixed student logit $f$, the binary cross-entropy gradient with a detached target $Z$ is $\operatorname{sigmoid}(f)-Z$. Thus our risk measures exactly the mean squared error of this scalar gradient relative to using the full marginal. This does not guarantee a better marginal, an improvement after training or a time saving. We tested the premise that the marginal itself helps before attempting any distillation.
+
+\subsection{Design}\label{sec:8.1}
+
+We used one \href{https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/blob/main/qwen2.5-0.5b-instruct-q4_k_m.gguf}{Qwen2.5-0.5B-Instruct Q4\_K\_M} model on a CPU. The synthetic Chinese prompts ask whether a sum is even or whether the smallest of four integers is even. The first generated token is constrained to the four possible residues modulo four or the four item labels, respectively. After each such token we renormalize the next-token scores over Y and N. The first distribution gives $w$ and the four conditional probabilities of Y give $u$. This is a controlled two-token experiment. It does not marginalize unconstrained reasoning traces.
+
+For each task we used 16 development and 64 disjoint test instances, balanced by answer. All schedules in the error comparison were replayed on identical serial conditional probabilities. We integrated the schedule randomness numerically over terminal sets. To fit the two vertex designs per instance we used a second-order cone program. Complement symmetry on bits gives a first pair chosen independently of observed values, as in Proposition~\ref{res:4}. For three reads the last decision depends on the pair labels and whether their bits agree. Indeed simultaneous complementation preserves the conditional law, and a mixture of the orders of the first pair can be integrated out. For fixed sets this last decision can be independent of the bits. We used the continuous conditional-mean implementation from the four-entry example, with floating-point solver tolerances. The adaptive fit optimizes a vertex game. The exact four-entry enclosures above pertain only to their specified rational weights.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Schedule & Sum MSE & Min MSE & Sum Brier & Min Brier \\
+\midrule
+All four & 0 & 0 & .26886 & .45034 \\
+Top three, rescaled & 101 & 155 & .27113 & .46058 \\
+Top two plus tail & 382 & 112 & .26924 & .45045 \\
+Pivotal & 386 & 125 & .26925 & .45047 \\
+Cache and refill & 575 & 217 & .26944 & .45056 \\
+Three independent & 3731 & 723 & .27259 & .45106 \\
+Fixed vertex fit & 470 & 225 & .26933 & .45057 \\
+Feedback vertex fit & 353 & 119 & .26922 & .45046 \\
+\bottomrule
+\end{tabular*}
+\caption{Test means. MSE is relative to the all-four marginal in units of $10^{-6}$. Brier scores use the correct binary answer in ordinary squared-error units. The top-three estimator allows bias.}
+\label{tab:test}
+\end{table}
+
+Top two plus tail reads the two largest weights and samples proportionally from the remaining pair. Cache and refill draws without replacement by rejecting repeats, then averages the first value conditional on the unordered set. Independent draws reuse a cached answer on a repeat. For unbiased schemes the Brier increment equals the label MSE in expectation at every input.
+
+\subsection{Can the gain be identified in advance?}\label{sec:8.2}
+
+Feedback beat the fixed vertex fit on 48 of 64 sum and all 64 minimum cases in label MSE. Differences even changed sign within the sum task. The fixed error minus feedback error was $+0.000785$ on row 19 and $-0.000247$ on row 22, using zero-based indices. Against top two plus tail it won only 27 and 26 times, against pivotal 29 and 37 times, and against rescaled truncation 5 and 43 times. The range of the four conditional responses exceeded .1 on 127 of the 128 inputs.
+
+The ratio of fitted vertex risks exceeded $1+10^{-5}$ in all 128 cases. It did not identify the reversals. In a second exploratory check, a threshold on the largest weight selected feedback above the threshold and top two plus tail otherwise. We minimized development label MSE over observed thresholds and the two constant choices. The rule selected feedback on 53 sum and 47 minimum test cases, winning against top two plus tail on 19 and 18 of those. Its mean errors in the units of Table~\ref{tab:test} were 428 and 116, both worse than always using top two plus tail. Looking at every answer first would have invalidated this comparison.
+
+\subsection{Cost and teacher quality}\label{sec:8.3}
+
+We separately timed seven implementations with cached prefixes and batched branches on an i9-13900HX, two CPU threads. After a warmup, for the first eight test prompts of each task we ran each method once in randomized order. Each timing starts with tokenizing the prompt and includes clearing the context, evaluating the root, selecting the schedule, evaluating branches and computing the label. Model loading is excluded. The fixed fit, feedback fit, top two plus tail and all four averaged 781, 786, 773 and 782 ms. Their times after the root were 75.7, 79.6, 66.4 and 73.5 ms, including about 6 ms to fit either optimized schedule. Feedback required two dependent batches and beat all four in total time on only five of 16 prompts. These are local descriptive measurements. Serial and batched full evaluations differed by up to .0352 on individual probabilities. In four serial order reversals the probabilities agreed exactly. A stable oracle must be specified when moving between kernels.
+
+At the .5 threshold the direct answer, full marginal, uniform mixture, a forced question-mark token in place of the branch and an explicitly prompted question-mark control all predicted Y throughout both original test sets. Each scored 32/64 on each task. Direct Brier scores were .36882 and .32227, compared with .26415 and .43200 for uniform weighting. The full marginal improved over the direct sum score but lost to uniform weighting on both tasks. Cyclically mismatching the weights across inputs gave a median sum Brier score of .26510 over 63 shifts, also below the full marginal score.
+
+A post hoc threshold equal to the median of each method's development predictions gave the full marginal 37/64 on sums, against 30/64 direct and 36/64 uniform. We then froze these thresholds and evaluated a further 64 balanced sum instances with new operand pairs. The corresponding counts were 28, 33 and 31. The raw full marginal again scored 32/64. This failed the prerequisite of a reliable teacher advantage. We stopped before student training. No claim about learned performance, training cost savings or other models follows.
+
+\section{Relation to other guarantees}\label{sec:9}
+
+\textbf{Finite populations.} The equal-weight case belongs to the classical theory of homogeneous populations. See \citet[Proposition 3.4 and Theorem 3.1]{joshi}, on permutation orbits and unbiased strategies under a sample cap. The deferred-decisions argument in Proposition~\ref{res:4} makes explicit why arbitrary feedback cannot improve the symmetrized experiment. Duplicating a coordinate to simulate unequal weights would impose equality constraints on the duplicated entries. The parameter space would lose the permutation invariance used by this argument.
+
+Fixed-size sequential sampling has a Bayesian precedent in \citet{zacks}. A gain in Bayes risk alone leaves the comparison under pointwise unbiasedness open. For minimax methods in survey sampling see \citet{stenger}, \citet{gabler} and \citet{gablerstenger}. We do not claim priority for general sampling principles. Access to some historical material was limited to abstracts, previews and bibliographic records.
+
+\citet[Theorems 1--3]{aronow} treat the same rectangle after replacing each observation by $w_i u_i$. They give an unbiased lower bound for a specified design, characterize equality through pairwise independence of inclusions for positive widths, and optimize with an expected sample-size constraint. Under a hard cap, attaining expected size $b$ forces a constant count, inconsistent with positive inclusion variance and pairwise independence. In our four-entry example their independent optimum has inclusion probabilities $(1/2,1/2,1,1)$ and risk $1/72$. It reads four entries with probability $1/4$ and the midpoint correction can give $7/6$. Lemma~\ref{res:2} retains the numerical lower benchmark for adaptive schedules by a different information argument.
+
+\textbf{Feedback.} In \citet[Section 2 and Theorem 4.1]{tao}, contacts can fail, and each success gives a fresh Bernoulli observation of a common parameter. Under a cost-preserving symmetry, using outcomes in addition to responses cannot improve the minimax value. That comparison allows bias. Here each contact gives an exact and potentially different value. Adaptive stratification in \citet{carpentier} instead learns within-stratum variability from repeated observations. \citet[Theorem 4.4, equations (98)--(99)]{heinrich} obtains a power separation for randomized means with mixed norms. A product of coordinate intervals has different geometry.
+
+\textbf{Sparse weights.} The pair move is classical pivotal sampling, see \citet{deville}. Threshold inclusion and fixed total weight also feature in \citet[Sections 1.3--1.5]{cohen}, on variance-optimal subset sampling. For the four-entry example those inclusion rates force reading both heavy entries and exactly one light entry. With the usual adjusted weights the risk is $1/36$. Average subset variance and the minimax value here differ.
+
+For a related covariance guarantee see \citet[Theorem 1]{wang} and the boundary argument in \citet[Appendix G]{zhang}. Without protected directions the former gives a fixed sparse random vector with covariance at most $(n-b)/(b(n-1))$ times the one-draw covariance in positive semidefinite order. Applied directly to the single-light family this bounds sign risk by $(b+s)^2/b^2$, which tends to one even if $s$ tends to zero. Our comparison needs a bound on the scale of $s$ then, as well as a lower bound valid for nonlinear adaptive rules.
+
+\textbf{Model inference.} \citet[Section 4.1]{zhong} already use slow answer marginals to teach fast decisions within a model. \citet[Section 3]{huang} study sequential mode identification using distribution-valued feedback. Conditioning on unordered samples, sampling sequences without replacement and control variates have their own literature, including \citet[Theorem 1]{kool}, \citet{shi} and \citet[Proposition 2]{re}. Depending on previously drawn indices alone still permits advance scheduling here.
+
+\section{Limits of the comparison}\label{sec:10}
+
+The sharp ratio is unknown. The independent sign test ignores some restrictions near unanimous inputs. Even the best fixed estimate in the single-light limit pays for the conflict between two distinct tests. Conversely, the triangle argument bounds intermediate and terminal costs separately. The same sign pattern need not maximize both. Theorems~\ref{res:12} and~\ref{res:13} show why subdividing a vanishing mass or adding a separated repeated weight level to the example does not by itself raise the lower bound. The general equivalence of the binary and continuous adaptive values is also open in this analysis.
+
+\textbf{Verification and disclosure.} The companion archive includes exact rational certificates, a reproducible numerical probe and partial Lean proofs. These cover the fixed-table separation, an adaptive projection bound, the recursive triangle potential, polynomial variance checks and several scalar inequalities. The strengthened tests outside the central interval use exact polynomial expansion in Python. The full minimax statements, asymptotic passage and interpretation of arbitrary randomized procedures still rely on the written arguments. OpenAI Codex was used for mathematical development, writing, implementation, formalization and experimental analysis. The named model supplied the probe probabilities. No external peer review is implied.
+\setlength{\bibsep}{4pt plus 1pt minus 1pt}
+\begin{thebibliography}{18}
+\raggedright
+
+\bibitem[Aronow and Lopatto(2026)]{aronow}
+P. M. Aronow and P. Lopatto. Minimax unbiased estimation for finite populations with bounded outcomes. \href{https://arxiv.org/abs/2605.20572}{arXiv:2605.20572}.
+
+\bibitem[Carpentier et al.(2015)]{carpentier}
+A. Carpentier, R. Munos and A. Antos. Adaptive strategy for stratified Monte Carlo sampling. \href{https://jmlr.org/papers/v16/carpentier15a.html}{Journal of Machine Learning Research 16 (2015), 2231--2271}.
+
+\bibitem[Cohen et al.(2008)]{cohen}
+E. Cohen, N. Duffield, H. Kaplan, C. Lund and M. Thorup. Stream sampling for variance-optimal estimation of subset sums. \href{https://arxiv.org/abs/0803.0473}{arXiv:0803.0473}.
+
+\bibitem[Deville and Till\'e(1998)]{deville}
+J.-C. Deville and Y. Till\'e. Unequal probability sampling without replacement through a splitting method. \href{https://doi.org/10.1093/biomet/85.1.89}{Biometrika 85 (1998), 89--101}.
+
+\bibitem[Gabler(1990)]{gabler}
+S. Gabler. Minimax solutions in sampling from finite populations. \href{https://link.springer.com/book/10.1007/978-1-4612-3442-5}{Lecture Notes in Statistics 64, Springer, 1990}.
+
+\bibitem[Gabler and Stenger(2000)]{gablerstenger}
+S. Gabler and H. Stenger. Minimax strategies in survey sampling. Journal of Statistical Planning and Inference, 90(2), 305--321 (2000). \href{https://doi.org/10.1016/S0378-3758(00)00117-8}{doi:10.1016/S0378-3758(00)00117-8}.
+
+\bibitem[Heinrich(2024)]{heinrich}
+S. Heinrich. Randomized complexity of mean computation and the adaption problem. \href{https://arxiv.org/abs/2401.14100}{arXiv:2401.14100}.
+
+\bibitem[Huang et al.(2026)]{huang}
+J. Huang, Y. Zhang, W. Ma, W. Zhou and Z. Zhou. Adaptive self-consistency. From black-box sampling to distribution-valued feedback. \href{https://arxiv.org/abs/2609.38931}{arXiv:2609.38931}.
+
+\bibitem[Joshi(1979)]{joshi}
+V. M. Joshi. The best strategy for estimating the mean of a finite population. \href{https://doi.org/10.1214/aos/1176344674}{Annals of Statistics 7 (1979), 531--536}.
+
+\bibitem[Kool et al.(2020)]{kool}
+W. Kool, H. van Hoof and M. Welling. Estimating gradients for discrete random variables by sampling without replacement. \href{https://arxiv.org/abs/2002.06043}{arXiv:2002.06043}.
+
+\bibitem[Re et al.(2026)]{re}
+F. I. Re, S. Ghosh, T. Vieira and R. Cotterell. Estimating great expectations under autoregressive language models with potentials. \href{https://arxiv.org/abs/2610.11399}{arXiv:2610.11399}.
+
+\bibitem[Shi et al.(2020)]{shi}
+K. Shi, D. Bieber and C. Sutton. Incremental sampling without replacement for sequence models. \href{https://proceedings.mlr.press/v119/shi20a.html}{Proceedings of ICML, 2020}.
+
+\bibitem[Stenger(1989)]{stenger}
+H. Stenger. Asymptotic analysis of minimax strategies in survey sampling. \href{https://doi.org/10.1214/aos/1176347270}{Annals of Statistics 17 (1989), 1301--1314}.
+
+\bibitem[Tao(2026)]{tao}
+S. Tao. The minimax value of outcome feedback in budget-constrained adaptive sampling. \href{https://arxiv.org/abs/2611.28252}{arXiv:2611.28252}.
+
+\bibitem[Wang and Li(2026)]{wang}
+Z. Wang and M. Li. Protected unbiased sparsification. A sharp Loewner curve. \href{https://arxiv.org/abs/2611.15247}{arXiv:2611.15247}.
+
+\bibitem[Zacks(1969)]{zacks}
+S. Zacks. Bayes sequential designs of fixed size samples from finite populations. \href{https://doi.org/10.1080/01621459.1969.10501060}{Journal of the American Statistical Association 64 (1969)}.
+
+\bibitem[Zhang(2026)]{zhang}
+G. Zhang. Exact recovery thresholds for weighted data selection in vector-valued linear regression. \href{https://arxiv.org/abs/2608.30254}{arXiv:2608.30254}.
+
+\bibitem[Zhong et al.(2026)]{zhong}
+W. Zhong, Q. Li, K. Kumar, P. Mathur, A. Dan and R. Barton. One model, two speeds. Self-distilling reasoning marginals into calibrated decision modes. \href{https://arxiv.org/abs/2612.31084}{arXiv:2612.31084}.
+\end{thebibliography}
+\end{document}

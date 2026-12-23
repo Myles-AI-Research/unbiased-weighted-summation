@@ -1,0 +1,13 @@
+# The upstream journal style is fetched and verified separately.
+jmlr2e.sty
+.lake/
+__pycache__/
+.venv/
+*.olean
+*.ilean
+*.aux
+*.log
+*.out
+*.synctex.gz
+rebuilt.pdf
+new-*.jsonl

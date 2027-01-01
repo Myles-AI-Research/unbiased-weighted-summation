@@ -1,5 +1,7 @@
 # Unbiased weighted summation with outcome feedback
 
+[简体中文](README.zh.md)
+
 Suppose four interpretations of a question have known probabilities. A model can give a yes probability under any one interpretation, but there is only time to inspect three. Should the third choice depend on the first two answers?
 
 **Sometimes it should, if the objective is worst-case label error.** Fixed and sequential procedures can both randomize, use nonlinear outputs and see the exact probabilities they request. They must stay in the unit interval, be unbiased at every input and respect the same limit on distinct reads on every path. For each instance divide the optimal fixed worst-case mean squared error by the optimal sequential one. The supremum of those ratios lies in **[2/√3, 1.489]**. Its precise value remains open.
